@@ -3,8 +3,8 @@
 mod types;
 
 pub use types::{
-    DataKey, Error, TaskMetadata, TaskMetadataStored, TaskStatus, TaskStatusUpdated,
-    DEFAULT_TTL_DAYS, LEDGERS_PER_DAY, MAX_COMPRESSED_DAG_BYTES, MAX_TTL_DAYS,
+    DataKey, Error, TaskLifecycleEvent, TaskMetadata, TaskMetadataStored, TaskStatus,
+    TaskStatusUpdated, DEFAULT_TTL_DAYS, LEDGERS_PER_DAY, MAX_COMPRESSED_DAG_BYTES, MAX_TTL_DAYS,
 };
 
 use soroban_sdk::{contract, contractimpl, symbol_short, Address, Bytes, BytesN, Env, Vec};
@@ -116,9 +116,18 @@ impl TaskStoreContract {
         env.events().publish(
             (symbol_short!("task_meta"), symbol_short!("stored")),
             TaskMetadataStored {
-                task_id,
+                task_id: task_id.clone(),
                 prompt_hash,
                 expires_at,
+            },
+        );
+        env.events().publish(
+            (symbol_short!("task_life"), symbol_short!("created")),
+            TaskLifecycleEvent {
+                task_id,
+                status: TaskStatus::Pending,
+                actor: submitter,
+                timestamp: created_at,
             },
         );
 
@@ -157,10 +166,19 @@ impl TaskStoreContract {
         env.events().publish(
             (symbol_short!("task_meta"), symbol_short!("status")),
             TaskStatusUpdated {
-                task_id,
-                agent,
+                task_id: task_id.clone(),
+                agent: agent.clone(),
                 old_status,
                 new_status,
+            },
+        );
+        env.events().publish(
+            (symbol_short!("task_life"), symbol_short!("status")),
+            TaskLifecycleEvent {
+                task_id,
+                status: new_status,
+                actor: agent,
+                timestamp: env.ledger().timestamp(),
             },
         );
 
@@ -293,10 +311,14 @@ mod test {
         let fixture = fixture();
         store(&fixture, 1);
         let stored_events = fixture.env.events().all();
-        assert_eq!(stored_events.len(), 1);
+        assert_eq!(stored_events.len(), 2);
         assert_eq!(
             stored_events.get(0).unwrap().1,
             (symbol_short!("task_meta"), symbol_short!("stored")).into_val(&fixture.env)
+        );
+        assert_eq!(
+            stored_events.get(1).unwrap().1,
+            (symbol_short!("task_life"), symbol_short!("created")).into_val(&fixture.env)
         );
 
         fixture
@@ -304,10 +326,14 @@ mod test {
             .update_task_status(&fixture.task_id, &fixture.agent, &TaskStatus::Running);
 
         let status_events = fixture.env.events().all();
-        assert_eq!(status_events.len(), 1);
+        assert_eq!(status_events.len(), 2);
         assert_eq!(
             status_events.get(0).unwrap().1,
             (symbol_short!("task_meta"), symbol_short!("status")).into_val(&fixture.env)
+        );
+        assert_eq!(
+            status_events.get(1).unwrap().1,
+            (symbol_short!("task_life"), symbol_short!("status")).into_val(&fixture.env)
         );
     }
 }

@@ -50,6 +50,15 @@ pub struct TaskStatusUpdated {
     pub new_status: TaskStatus,
 }
 
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TaskLifecycleEvent {
+    pub task_id: BytesN<32>,
+    pub status: TaskStatus,
+    pub actor: Address,
+    pub timestamp: u64,
+}
+
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]

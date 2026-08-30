@@ -3,6 +3,124 @@
   overflow: hidden;
 }
 
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 48px;
+  align-items: center;
+}
+
+.heroCopy {
+  text-align: left;
+}
+
+.demoPanel {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(17, 24, 39, 0.86)),
+    url("data:image/svg+xml,%3Csvg width='480' height='520' viewBox='0 0 480 520' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='.14'%3E%3Cpath d='M0 80h480M0 160h480M0 240h480M0 320h480M0 400h480M80 0v520M160 0v520M240 0v520M320 0v520M400 0v520'/%3E%3C/g%3E%3C/svg%3E");
+  box-shadow: 0 24px 80px rgba(2, 6, 23, 0.34);
+  color: #f8fafc;
+  padding: 22px;
+}
+
+.demoHeader,
+.demoFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #67e8f9;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.demoPrompt {
+  margin: 18px 0;
+  padding: 16px;
+  border-left: 3px solid #a3e635;
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+
+.demoFlow {
+  display: grid;
+  gap: 10px;
+}
+
+.demoStep {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(2, 6, 23, 0.42);
+  border-radius: 8px;
+}
+
+.demoStep div {
+  display: grid;
+  gap: 3px;
+}
+
+.demoStep strong,
+.valueItem strong {
+  font-size: 0.95rem;
+}
+
+.demoStep span,
+.valueItem span {
+  color: #cbd5e1;
+  font-size: 0.86rem;
+}
+
+.demoStep em {
+  align-self: center;
+  color: #a3e635;
+  font-size: 0.76rem;
+  font-style: normal;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.demoFooter {
+  justify-content: flex-start;
+  margin-top: 18px;
+  color: #cbd5e1;
+  text-transform: none;
+}
+
+.valueGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 42px;
+}
+
+.valueItem {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.52);
+  padding: 16px;
+}
+
+.valueItem svg {
+  color: #67e8f9;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.valueItem div {
+  display: grid;
+  gap: 4px;
+}
+
 .particleCanvas {
   position: absolute;
   top: 0;
@@ -37,4 +155,15 @@
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+@media (max-width: 900px) {
+  .heroGrid,
+  .valueGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .heroCopy {
+    text-align: center;
+  }
 }
